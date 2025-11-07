@@ -5,55 +5,92 @@ import be.intecbrussel.model.President;
 import be.intecbrussel.service.CountryService;
 import be.intecbrussel.service.PresidentService;
 
-import java.util.Optional;
 
 public class Main {
     public static void main(String[] args) {
         CountryService countryService = new CountryService();
         PresidentService presidentService = new PresidentService();
 
-        System.out.println("=== STEP 1: CREATE PRESIDENTS ===");
-        President p1 = new President("John Smith", 55);
-        President p2 = new President("Maria Lopez", 48);
-        President p3 = new President("Akira Tanaka", 60);
+        // CREATE: Voeg landen en presidenten toe
+        President francePresident = new President("Emmanuel Macron", 47);
+        Country france = new Country("France", 67000000);
+        france.setPresident(francePresident);
 
-        presidentService.createPresident(p1);
-        presidentService.createPresident(p2);
-        presidentService.createPresident(p3);
+        President belgiumPresident = new President("Alexander De Croo", 49);
+        Country belgium = new Country("Belgium", 11500000);
+        belgium.setPresident(belgiumPresident);
 
-        System.out.println("\n=== STEP 2: CREATE COUNTRIES AND LINK PRESIDENTS ===");
-        Country c1 = new Country("USA", 331_000_000);
-        c1.setPresident(p1);
+        President italyPresident = new President("Sergio Mattarella", 83);
+        Country italy = new Country("Italy", 59000000);
+        italy.setPresident(italyPresident);
 
-        Country c2 = new Country("Spain", 47_000_000);
-        c2.setPresident(p2);
+        President spainPresident = new President("Pedro Sánchez", 53);
+        Country spain = new Country("Spain", 47000000);
+        spain.setPresident(spainPresident);
 
-        Country c3 = new Country("Japan", 125_000_000);
-        c3.setPresident(p3);
+        President netherlandsPresident = new President("Mark Rutte", 57);
+        Country netherlands = new Country("Netherlands", 17500000);
+        netherlands.setPresident(netherlandsPresident);
 
-        countryService.createCountry(c1);
-        countryService.createCountry(c2);
-        countryService.createCountry(c3);
+        President germanyPresident = new President("Frank-Walter Steinmeier", 69);
+        Country germany = new Country("Germany", 83000000);
+        germany.setPresident(germanyPresident);
 
-        System.out.println("\n=== STEP 3: READ DATA ===");
-        countryService.readCountry("USA").ifPresent(System.out::println);
-        presidentService.readPresident("John Smith").ifPresent(System.out::println);
+        // Opslaan in database
+        countryService.createCountry(france);
+        countryService.createCountry(belgium);
+        countryService.createCountry(italy);
+        countryService.createCountry(spain);
+        countryService.createCountry(netherlands);
+        countryService.createCountry(germany);
 
-        System.out.println("\n=== STEP 4: UPDATE PRESIDENT AND COUNTRY ===");
-        p1.setAge(56);
-        presidentService.updatePresident(p1);
+        System.out.println("CREATE: 6 landen en presidenten toegevoegd");
 
-        c1.setPopulation(340_000_000);
-        countryService.updateCountry(c1);
+        // READ: Haal een land op
+        countryService.readCountry("Belgium").ifPresent(country ->
+                System.out.println("READ: Gevonden land -> " + country));
 
-        System.out.println("\n=== STEP 5: DELETE PRESIDENT AND COUNTRY ===");
-        presidentService.deletePresident("Maria Lopez");
+        // READ: Haal een president op
+        presidentService.readPresident("Emmanuel Macron").ifPresent(president ->
+                System.out.println("READ: Gevonden president -> " + president));
+
+        // UPDATE: Pas populatie van Belgium aan
+        Country updatedBelgium = new Country("Belgium", 12000000);
+        countryService.updateCountry(updatedBelgium);
+        System.out.println("UPDATE: Belgium populatie aangepast");
+
+        // Controleer update
+        countryService.readCountry("Belgium").ifPresent(country ->
+                System.out.println("UPDATED DATA: " + country));
+
+        // UPDATE: Pas leeftijd van Macron aan
+        President updatedMacron = new President("Emmanuel Macron", 50);
+        presidentService.updatePresident(updatedMacron);
+        System.out.println("UPDATE: Macron leeftijd aangepast");
+
+        // Controleer update
+        presidentService.readPresident("Emmanuel Macron").ifPresent(president ->
+                System.out.println("UPDATED DATA: " + president));
+
+        // DELETE: Verwijder Spain
         countryService.deleteCountry("Spain");
+        System.out.println("DELETE: Spain verwijderd");
 
-        System.out.println("\n=== FINAL DATA ===");
-        countryService.readCountry("USA").ifPresent(System.out::println);
-        countryService.readCountry("Japan").ifPresent(System.out::println);
-        presidentService.readPresident("John Smith").ifPresent(System.out::println);
-        presidentService.readPresident("Akira Tanaka").ifPresent(System.out::println);
+        // Controleer delete
+        countryService.readCountry("Spain").ifPresentOrElse(
+                c -> System.out.println("Spain bestaat nog: " + c),
+                () -> System.out.println("Spain is niet meer in de database!")
+        );
+
+
+        // DELETE: Verwijder Pedro Sánchez
+        presidentService.deletePresident("Pedro Sánchez");
+        System.out.println("DELETE: Pedro Sánchez verwijderd!");
+
+        // Controleer delete
+        presidentService.readPresident("Pedro Sánchez").ifPresentOrElse(
+                p -> System.out.println("Pedro Sánchez bestaat nog: " + p),
+                () -> System.out.println("Pedro Sánchez is niet meer in de database!")
+        );
     }
 }
